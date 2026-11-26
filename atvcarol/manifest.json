@@ -1,0 +1,10 @@
+{
+  "name": "GelatoArt Repositor",
+  "short_name": "GelatoArt",
+  "description": "Sistema de estoque e pedidos da sorveteria",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffaf5",
+  "theme_color": "#f97316",
+  "icons": []
+}

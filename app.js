@@ -1,15 +1,21 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const connection = require('./db');
+const path = require('path');
 
-const app = express();
 dotenv.config();
 
-app.use(express.json());
+const app = express();
 
-// Corrigido de './routes/produtos' para './produto'
-const produtosRoutes = require('./produto'); 
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+const produtosRoutes = require('./routes/produtos');
 app.use('/produtos', produtosRoutes);
 
 module.exports = app;

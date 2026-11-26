@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Estoque</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px 40px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #0f172a;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    input, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th {
+      background: #eff6ff;
+    }
+    .mensagem {
+      margin-top: 12px;
+      min-height: 20px;
+      font-weight: bold;
+    }
+    .sucesso { color: #15803d; }
+    .erro { color: #b91c1c; }
+    @media (max-width: 600px) {
+      .container { padding: 0 12px 24px; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Controle de Estoque</h1>
+
+    <div class="panel">
+      <h2>Cadastrar produto</h2>
+      <form id="formProduto">
+        <input type="text" name="nome" placeholder="Nome" required />
+        <input type="text" name="categoria" placeholder="Categoria" required />
+        <input type="number" name="quantidade" placeholder="Quantidade" min="0" required />
+        <input type="number" name="valor" placeholder="Valor" step="0.01" min="0" required />
+        <button type="submit">Salvar</button>
+      </form>
+      <div id="mensagem" class="mensagem"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Produtos em estoque</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Quantidade</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyProdutos"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000';
+
+    const mensagemEl = document.getElementById('mensagem');
+    const tbodyProdutos = document.getElementById('tbodyProdutos');
+
+    function mostrarMensagem(texto, tipo) {
+      mensagemEl.textContent = texto;
+      mensagemEl.className = `mensagem ${tipo}`;
+    }
+
+    async function listarProdutos() {
+      try {
+        const resposta = await fetch(`${API_URL}/produtos`);
+        if (!resposta.ok) throw new Error('Erro ao buscar produtos');
+        const produtos = await resposta.json();
+
+        if (!produtos.length) {
+          tbodyProdutos.innerHTML = `
+            <tr>
+              <td colspan="5">Nenhum produto cadastrado.</td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbodyProdutos.innerHTML = produtos
+          .map((produto) => `
+            <tr>
+              <td>${produto.id}</td>
+              <td>${produto.nome}</td>
+              <td>${produto.categoria}</td>
+              <td>${produto.quantidade}</td>
+              <td>R$ ${Number(produto.valor).toFixed(2)}</td>
+            </tr>
+          `)
+          .join('');
+      } catch (error) {
+        tbodyProdutos.innerHTML = `
+          <tr>
+            <td colspan="5">Não foi possível carregar os produtos.</td>
+          </tr>
+        `;
+      }
+    }
+
+    document.getElementById('formProduto').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(event.target);
+      const payload = {
+        nome: formData.get('nome'),
+        categoria: formData.get('categoria'),
+        quantidade: Number(formData.get('quantidade')),
+        valor: Number(formData.get('valor'))
+      };
+
+      try {
+        const resposta = await fetch(`${API_URL}/produtos/criarproduto`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(resultado.error || 'Erro ao cadastrar produto');
+        }
+
+        mostrarMensagem('Produto cadastrado com sucesso!', 'sucesso');
+        event.target.reset();
+        await listarProdutos();
+      } catch (error) {
+        mostrarMensagem(error.message, 'erro');
+      }
+    });
+
+    listarProdutos();
+  </script>
+</body>
+</html>

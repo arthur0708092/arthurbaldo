@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f97316">
+    <meta name="description" content="Sistema de estoque e pedidos da sorveteria GelatoArt">
+
+    <!-- Otimização de conexão com o CDN -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+    <!-- Pré-carregamento da folha de estilos principal -->
+    <link rel="preload" href="style.css" as="style">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+    <title>GelatoArt Repositor</title>
+</head>
+<body>
+    <main class="container">
+        <header class="app-header">
+            <div class="brand-mark" aria-hidden="true">G</div>
+            <div>
+                <p class="eyebrow">GelatoArt</p>
+                <h1>Repositor de sorvetes</h1>
+            </div>
+            <span class="status-badge"><span aria-hidden="true"></span> Online</span>
+        </header>
+
+        <section class="summary-grid" aria-label="Resumo do estoque">
+            <article class="summary-card">
+                <span class="summary-icon blue" aria-hidden="true">◆</span>
+                <div><strong id="stockCount">12</strong><small>Sabores ativos</small></div>
+            </article>
+            <article class="summary-card">
+                <span class="summary-icon orange" aria-hidden="true">●</span>
+                <div><strong id="orderCount">3</strong><small>Pedidos hoje</small></div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Nova reposição</p>
+                    <h2>Registrar saída</h2>
+                </div>
+            </div>
+
+            <form id="replenishmentForm">
+                <label for="flavor">Sabor do sorvete</label>
+                <select id="flavor" name="flavor" class="min-44" required>
+                    <option value="">Selecione o sabor</option>
+                    <option value="Morango">Morango</option>
+                    <option value="Chocolate">Chocolate</option>
+                    <option value="Baunilha">Baunilha</option>
+                    <option value="Limão">Limão</option>
+                    <option value="Pistache">Pistache</option>
+                </select>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="quantity">Quantidade</label>
+                        <input id="quantity" name="quantity" class="min-44" type="number" min="1" value="1" required>
+                    </div>
+                    <div class="field">
+                        <label for="size">Embalagem</label>
+                        <select id="size" name="size" class="min-44" required>
+                            <option value="Pote 1L">Pote 1L</option>
+                            <option value="Pote 2L">Pote 2L</option>
+                            <option value="Picolé">Picolé</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="store">Loja ou ponto de venda</label>
+                <input id="store" name="store" class="min-44" type="text" placeholder="Ex.: Centro - Quiosque 01" required>
+
+                <button id="alertButton" type="button" class="btn-secondary min-44">Ativar Alertas de Reposição</button>
+                <button type="submit" class="btn-primary min-44">Confirmar reposição</button>
+            </form>
+
+            <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="recent" aria-labelledby="recentTitle">
+            <h2 id="recentTitle">Reposições recentes</h2>
+            <div id="recentList" class="recent-list">
+                <p class="empty-state">Nenhuma reposição registrada nesta sessão.</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js" defer></script>
+</body>
+</html>
